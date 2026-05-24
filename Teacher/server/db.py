@@ -16,7 +16,7 @@ load_dotenv(dotenv_path=BASE_DIR / ".env")
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql+asyncpg://postgres:hriddo6547009@localhost:5431/teacher",
+    "postgresql+asyncpg://postgres:[password]@localhost:5431/teacher",
 )
 
 # Lazy/robust engine creation: prefer configured async driver, but fall back gracefully
