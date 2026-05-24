@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+python-dotenv
+scikit-learn
+numpy
+Jinja2
+python-multipart
+aiofiles
+google-genai
+groq
+Pillow
+pydantic

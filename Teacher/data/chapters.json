@@ -1,0 +1,31 @@
+{
+  "chapters": [
+    {
+      "id": "ch_proj",
+      "title": "Projectile Motion",
+      "paragraphs": [
+        "Projectile motion is the motion of an object thrown into space upon which the only force acting is gravity (assuming air resistance is negligible).",
+        "Key equations: horizontal motion x = v_x * t; vertical motion y = v_y * t - 0.5 * g * t^2. The range R = (v^2 * sin(2*theta)) / g for launch speed v at angle theta.",
+        "Typical exam tip: decompose velocity into horizontal and vertical components; horizontal velocity is constant, vertical follows uniform acceleration."
+      ]
+    },
+    {
+      "id": "ch_mech_basics",
+      "title": "Mechanics Basics",
+      "paragraphs": [
+        "Force is mass times acceleration (F = m * a).",
+        "Newton's laws: 1) Inertia. 2) F=ma. 3) Action-Reaction pairs.",
+        "Unit of force is Newton (N). One Newton is the force needed to accelerate 1 kg by 1 m/s^2."
+      ]
+    },
+    {
+      "id": "ch_photosyn",
+      "title": "Photosynthesis (Plant Biology)",
+      "paragraphs": [
+        "Photosynthesis is the process by which plants convert carbon dioxide and water into glucose and oxygen using sunlight.",
+        "Chlorophyll absorbs light; the light-dependent reactions generate ATP and NADPH; the Calvin cycle fixes CO2.",
+        "Common exam focus: identify inputs and outputs, and where in the chloroplast each stage occurs."
+      ]
+    }
+  ]
+}

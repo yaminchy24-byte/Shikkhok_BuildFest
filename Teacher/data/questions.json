@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "A ball is thrown horizontally from a cliff. Which statement about the horizontal velocity is correct?",
+      "choices": ["It increases", "It decreases", "It remains constant", "It oscillates"],
+      "answer_index": 2,
+      "topic_path": "Physics > Mechanics > Projectile Motion",
+      "streams": ["BUET", "Dhaka University Ka-Unit"],
+      "difficulty": 2
+    },
+    {
+      "id": "q2",
+      "question": "What is the SI unit of force?",
+      "choices": ["Newton", "Pascal", "Joule", "Watt"],
+      "answer_index": 0,
+      "topic_path": "Physics > Mechanics > Basics",
+      "streams": ["BUET", "Dhaka University Ka-Unit", "Medical Admission"],
+      "difficulty": 1
+    },
+    {
+      "id": "q3",
+      "question": "Which gas is primarily responsible for photosynthesis?",
+      "choices": ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"],
+      "answer_index": 2,
+      "topic_path": "Biology > Plant Biology > Photosynthesis",
+      "streams": ["Medical Admission"],
+      "difficulty": 2
+    },
+    {
+      "id": "q4",
+      "question": "If a body moves with constant velocity, what is the net force on it?",
+      "choices": ["Zero", "Constant non-zero", "Changing", "Depends on mass"],
+      "answer_index": 0,
+      "topic_path": "Physics > Mechanics > Dynamics",
+      "streams": ["BUET", "Dhaka University Ka-Unit"],
+      "difficulty": 1
+    },
+    {
+      "id": "q5",
+      "question": "Which of the following best describes a catalyst?",
+      "choices": ["Increases energy of products", "Lowers activation energy", "Changes equilibrium", "Consumed in reaction"],
+      "answer_index": 1,
+      "topic_path": "Chemistry > Physical Chemistry > Reaction Kinetics",
+      "streams": ["Medical Admission"],
+      "difficulty": 3
+    },
+    {
+      "id": "q6",
+      "question": "A projectile fired at 45 degrees (neglecting air resistance) will have which property?",
+      "choices": ["Max range for given speed", "Minimum time of flight", "Zero vertical displacement always", "Range independent of speed"],
+      "answer_index": 0,
+      "topic_path": "Physics > Mechanics > Projectile Motion",
+      "streams": ["BUET", "Dhaka University Ka-Unit"],
+      "difficulty": 3
+    },
+    {
+      "id": "q7",
+      "question": "What is the derivative of sin(x)?",
+      "choices": ["cos(x)", "-cos(x)", "sin(x)", "-sin(x)"],
+      "answer_index": 0,
+      "topic_path": "Mathematics > Calculus > Derivatives",
+      "streams": ["BUET", "Dhaka University Ka-Unit"],
+      "difficulty": 2
+    },
+    {
+      "id": "q8",
+      "question": "Which blood vessel carries oxygenated blood away from the heart?",
+      "choices": ["Pulmonary artery", "Pulmonary vein", "Aorta", "Vena cava"],
+      "answer_index": 2,
+      "topic_path": "Biology > Human Physiology > Circulatory System",
+      "streams": ["Medical Admission"],
+      "difficulty": 2
+    }
+  ]
+}

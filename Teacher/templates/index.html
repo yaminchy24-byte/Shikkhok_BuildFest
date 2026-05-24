@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shikhkhok Assistant AI</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Nunito:wght@400;500;600;700&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sidebar-w:250px;
+  --hdr:56px;
+  --teal50:#E1F5EE;--teal100:#9FE1CB;--teal200:#5DCAA5;--teal400:#1D9E75;--teal600:#0F6E56;--teal800:#085041;
+  --blue50:#E6F1FB;--blue100:#B5D4F4;--blue400:#378ADD;--blue600:#185FA5;--blue800:#0C447C;
+  --purple50:#EEEDFE;--purple100:#CECBF6;--purple400:#7F77DD;--purple600:#534AB7;--purple800:#3C3489;
+  --amber50:#FAEEDA;--amber100:#FAC775;--amber400:#BA7517;--amber600:#854F0B;
+  --green50:#EAF3DE;--green100:#C0DD97;--green400:#639922;--green600:#3B6D11;
+  --gray50:#F1EFE8;--gray100:#D3D1C7;--gray400:#888780;--gray600:#5F5E5A;
+  --bg:#F5F8FA;--surf:#FFFFFF;--surf2:#EEF2F5;--surf3:#E8EDF1;
+  --bdr:rgba(0,0,0,0.07);--bdr2:rgba(0,0,0,0.11);--bdr3:rgba(0,0,0,0.16);
+  --txt:#18202A;--txt2:#445566;--txt3:#7A8FA0;--txt4:#A8BFCC;
+  --radius:14px;--radius-sm:10px;--radius-xs:7px;
+  --font:'Nunito','Hind Siliguri',system-ui,sans-serif;
+}
+
+body{font-family:var(--font);background:var(--bg);color:var(--txt);font-size:14px;line-height:1.65;height:100vh;overflow:hidden}
+
+.layout{display:flex;height:100vh}
+
+/* ── Sidebar ── */
+.sidebar{
+  width:var(--sidebar-w);background:var(--surf);border-right:1px solid var(--bdr2);
+  display:flex;flex-direction:column;flex-shrink:0;z-index:10;
+  transition:transform .25s;
+}
+.sb-brand{
+  padding:18px 16px 14px;display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--bdr);
+}
+.sb-logo{
+  width:36px;height:36px;background:var(--teal50);border-radius:11px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  border:1px solid var(--teal100);
+}
+.sb-logo i{font-size:20px;color:var(--teal400)}
+.sb-brand-text .name{font-size:13px;font-weight:700;color:var(--txt);line-height:1.2;letter-spacing:-.01em}
+.sb-brand-text .sub{font-size:11px;color:var(--txt3);margin-top:1px}
+
+.sb-actions{padding:14px 12px 12px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--bdr)}
+.sb-btn{
+  display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:var(--radius-sm);
+  font-size:13px;font-weight:600;cursor:pointer;border:1px solid transparent;
+  background:var(--surf);color:var(--txt2);transition:all .15s;font-family:var(--font);
+}
+.sb-btn:hover{background:var(--surf2)}
+.sb-btn.quiz{background:var(--green50);border-color:var(--green100);color:var(--green600)}
+.sb-btn.quiz:hover{background:#d4ebb8}
+.sb-btn.quiz i{color:var(--green400);font-size:18px}
+.sb-btn.notebook{background:var(--purple50);border-color:var(--purple100);color:var(--purple800)}
+.sb-btn.notebook:hover{background:#dddcfd}
+.sb-btn.notebook i{color:var(--purple400);font-size:18px}
+
+.sb-history{flex:1;overflow-y:auto;padding:10px 8px 16px;scrollbar-width:thin;scrollbar-color:var(--bdr3) transparent}
+.sb-lbl{font-size:11px;font-weight:700;color:var(--txt4);text-transform:uppercase;letter-spacing:.06em;padding:4px 10px 8px}
+.hist-item{
+  display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border-radius:var(--radius-sm);
+  cursor:pointer;transition:background .12s;margin-bottom:1px;
+}
+.hist-item:hover{background:var(--surf2)}
+.hist-item.active{background:var(--teal50);border:1px solid var(--teal100)}
+.hist-item i{font-size:14px;color:var(--txt4);margin-top:2px;flex-shrink:0}
+.hist-item.active i{color:var(--teal400)}
+.ht{font-size:12px;font-weight:600;color:var(--txt);line-height:1.3}
+.hs{font-size:11px;color:var(--txt3);margin-top:1px}
+.hist-item.active .ht{color:var(--teal800)}
+
+/* ── Main panel ── */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+
+.main-hdr{
+  height:var(--hdr);background:var(--surf);border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;justify-content:space-between;padding:0 22px;flex-shrink:0;
+}
+.hdr-left{display:flex;align-items:center;gap:8px}
+.grade-badge{
+  background:var(--teal50);color:var(--teal600);border:1px solid var(--teal100);
+  border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700;
+}
+.subj-badge{
+  background:var(--blue50);color:var(--blue800);border:1px solid var(--blue100);
+  border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;
+}
+.menu-btn{
+  display:none;width:36px;height:36px;border-radius:50%;background:var(--surf2);
+  border:1px solid var(--bdr2);align-items:center;justify-content:center;cursor:pointer;margin-right:6px;
+}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.ic-round{
+  width:34px;height:34px;border-radius:50%;background:var(--surf2);
+  border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:background .12s;
+}
+.ic-round:hover{background:var(--surf3)}
+.ic-round i{font-size:17px;color:var(--txt2)}
+.avatar{
+  width:34px;height:34px;border-radius:50%;background:var(--purple100);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;
+  color:var(--purple800);border:1.5px solid var(--purple100);cursor:pointer;
+}
+.notif-dot{
+  position:relative;
+}
+.notif-dot::after{
+  content:'';position:absolute;top:7px;right:7px;width:7px;height:7px;
+  background:#E24B4A;border-radius:50%;border:1.5px solid #fff;
+}
+
+/* ── View tabs ── */
+.view-tabs{
+  display:flex;padding:12px 20px 0;gap:2px;background:var(--surf);
+  border-bottom:1px solid var(--bdr);flex-shrink:0;
+}
+.vtab{
+  padding:9px 16px;font-size:13px;font-weight:600;border-radius:var(--radius-sm) var(--radius-sm) 0 0;
+  cursor:pointer;color:var(--txt3);background:transparent;border:none;
+  transition:all .15s;border-bottom:2.5px solid transparent;font-family:var(--font);
+  display:flex;align-items:center;gap:6px;
+}
+.vtab i{font-size:15px}
+.vtab.active{color:var(--teal600);border-bottom-color:var(--teal400);background:var(--teal50)}
+.vtab:hover:not(.active){color:var(--txt2);background:var(--surf2)}
+
+/* ── Chat ── */
+.chat-area{
+  flex:1;overflow-y:auto;padding:22px 26px;display:flex;flex-direction:column;gap:18px;
+  scrollbar-width:thin;scrollbar-color:var(--bdr3) transparent;
+}
+.msg{display:flex;gap:10px}
+.msg.student{flex-direction:row-reverse}
+.msg-avatar{
+  width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;flex-shrink:0;margin-top:4px;
+}
+.msg.ai .msg-avatar{background:var(--teal50);color:var(--teal600);border:1px solid var(--teal100)}
+.msg.student .msg-avatar{background:var(--purple100);color:var(--purple800)}
+.bubble{
+  max-width:76%;padding:11px 15px;border-radius:16px;font-size:13.5px;line-height:1.7;
+}
+.msg.ai .bubble{
+  background:var(--surf);border:1px solid var(--bdr2);color:var(--txt);
+  border-radius:4px 16px 16px 16px;
+}
+.msg.student .bubble{
+  background:var(--blue400);color:#fff;border-radius:16px 4px 16px 16px;
+}
+.sender{font-size:11px;font-weight:700;margin-bottom:5px;opacity:.65}
+.bubble ul{padding-left:18px;margin:7px 0}
+.bubble ul li{margin-bottom:4px}
+.bubble strong{font-weight:600}
+.formula-block{
+  background:var(--teal50);border:1px solid var(--teal100);border-radius:var(--radius-xs);
+  padding:10px 14px;margin:10px 0;font-family:monospace;font-size:14px;color:var(--teal800);
+  text-align:center;letter-spacing:.02em;
+}
+.hl{
+  background:var(--amber50);color:var(--amber600);padding:1px 6px;border-radius:5px;font-weight:600;
+}
+
+/* ── Quiz ── */
+.quiz-panel{padding:22px 26px;display:flex;flex-direction:column;gap:16px}
+.quiz-hdr-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.quiz-title{font-size:16px;font-weight:700;color:var(--txt)}
+.prog-info{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--txt3)}
+.pbar{width:90px;height:5px;background:var(--gray100);border-radius:3px;overflow:hidden}
+.pfill{height:100%;background:var(--teal400);border-radius:3px;transition:width .3s}
+.qcard{background:var(--surf);border:1px solid var(--bdr2);border-radius:var(--radius);padding:18px 20px}
+.qcard .qtxt{font-size:14px;font-weight:600;margin-bottom:14px;color:var(--txt);line-height:1.55}
+.options{display:flex;flex-direction:column;gap:8px}
+.opt{
+  display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--radius-sm);
+  cursor:pointer;border:1px solid var(--bdr2);transition:all .15s;font-size:13px;color:var(--txt2);
+  background:var(--bg);
+}
+.opt:hover{background:var(--blue50);border-color:var(--blue100);color:var(--blue800)}
+.opt.selected{background:var(--teal50);border-color:var(--teal200);color:var(--teal800)}
+.opt.correct{background:var(--green50);border-color:var(--green100);color:var(--green600)}
+.opt.wrong{background:#FCEBEB;border-color:#F7C1C1;color:#A32D2D}
+.opt-circle{
+  width:24px;height:24px;border-radius:50%;border:1.5px solid var(--bdr3);
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;
+  flex-shrink:0;color:var(--txt3);
+}
+.opt.selected .opt-circle{border-color:var(--teal400);background:var(--teal400);color:#fff}
+.opt.correct .opt-circle{border-color:var(--green400);background:var(--green400);color:#fff}
+.opt.wrong .opt-circle{border-color:#E24B4A;background:#E24B4A;color:#fff}
+details.spoiler{margin-top:12px}
+details.spoiler summary{
+  cursor:pointer;font-size:12px;font-weight:700;color:var(--teal600);
+  padding:8px 12px;background:var(--teal50);border-radius:var(--radius-xs);
+  border:1px solid var(--teal100);user-select:none;list-style:none;
+  display:flex;align-items:center;gap:6px;
+}
+details.spoiler summary::-webkit-details-marker{display:none}
+details.spoiler summary i{font-size:14px;transition:transform .2s}
+details[open].spoiler summary i{transform:rotate(90deg)}
+.sol{
+  padding:12px 14px;font-size:13px;color:var(--txt2);background:var(--surf);
+  border:1px solid var(--bdr);border-top:none;border-radius:0 0 var(--radius-xs) var(--radius-xs);
+  line-height:1.7;
+}
+.sol strong{color:var(--txt);font-weight:600}
+
+/* ── Notebook ── */
+.nb-panel{padding:22px 26px}
+.nb-hdr{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--bdr)}
+.nb-icon{
+  width:40px;height:40px;background:var(--purple50);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;border:1px solid var(--purple100);
+}
+.nb-icon i{font-size:22px;color:var(--purple600)}
+.nb-meta .title{font-size:16px;font-weight:700;color:var(--txt)}
+.nb-meta .sub{font-size:12px;color:var(--txt3)}
+.nb-sec{margin-bottom:16px}
+.nb-sec-lbl{
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--teal600);margin-bottom:8px;display:flex;align-items:center;gap:6px;
+}
+.nb-sec-lbl::after{content:'';flex:1;height:1px;background:var(--teal100)}
+.nb-card{
+  background:var(--surf);border:1px solid var(--bdr2);border-radius:var(--radius);
+  padding:15px 18px;font-size:13.5px;color:var(--txt2);line-height:1.75;
+}
+.nb-card ul{padding-left:20px}
+.nb-card ul li{margin-bottom:5px}
+.nb-card strong{color:var(--txt);font-weight:600}
+.formula{
+  background:var(--blue50);border-radius:var(--radius-xs);padding:10px 16px;margin:10px 0;
+  font-family:monospace;font-size:14px;color:var(--blue800);text-align:center;
+  border:1px solid var(--blue100);letter-spacing:.02em;
+}
+
+/* ── Footer ── */
+.chat-footer{
+  background:var(--surf);border-top:1px solid var(--bdr);padding:14px 20px;flex-shrink:0;
+}
+.input-row{
+  display:flex;align-items:center;gap:8px;background:var(--bg);
+  border:1.5px solid var(--bdr2);border-radius:16px;padding:8px 10px;
+  transition:border-color .15s;
+}
+.input-row:focus-within{border-color:var(--teal200)}
+.ic-btn{
+  width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;border:none;background:transparent;flex-shrink:0;transition:background .12s;
+  font-family:var(--font);
+}
+.ic-btn:hover{background:var(--bdr)}
+.ic-btn i{font-size:19px;color:var(--txt3);transition:color .15s}
+.ic-btn.upload:hover i{color:var(--blue400)}
+.ic-btn.mic.active i{color:#E24B4A}
+.chat-input{
+  flex:1;border:none;background:transparent;font-size:13.5px;color:var(--txt);
+  outline:none;font-family:var(--font);
+}
+.chat-input::placeholder{color:var(--txt4)}
+.send-btn{
+  width:34px;height:34px;border-radius:50%;background:var(--teal400);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;flex-shrink:0;
+  transition:background .15s,transform .1s;
+}
+.send-btn:hover{background:var(--teal600)}
+.send-btn:active{transform:scale(.95)}
+.send-btn i{font-size:16px;color:#fff}
+
+.pulse-ring{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(226,75,74,.3)}50%{box-shadow:0 0 0 7px rgba(226,75,74,0)}}
+
+/* ── Welcome card ── */
+.welcome-card{
+  background:var(--surf);border:1px solid var(--bdr2);border-radius:var(--radius);
+  padding:20px 22px;display:flex;gap:14px;align-items:flex-start;
+}
+.wc-icon{
+  width:44px;height:44px;background:var(--teal50);border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;border:1px solid var(--teal100);
+}
+.wc-icon i{font-size:24px;color:var(--teal400)}
+.wc-body .wc-title{font-size:14px;font-weight:700;color:var(--txt);margin-bottom:4px}
+.wc-body p{font-size:13px;color:var(--txt2);line-height:1.65}
+.quick-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.chip{
+  padding:6px 13px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;
+  border:1px solid var(--bdr2);background:var(--bg);color:var(--txt2);
+  transition:all .15s;font-family:var(--font);
+}
+.chip:hover{background:var(--teal50);border-color:var(--teal100);color:var(--teal600)}
+
+/* Responsive */
+@media(max-width:680px){
+  .sidebar{position:absolute;height:100%;transform:translateX(-100%);z-index:100}
+  .sidebar.open{transform:translateX(0)}
+  .menu-btn{display:flex}
+  .grade-badge,.subj-badge{font-size:11px;padding:3px 9px}
+  .chat-area{padding:14px 14px}
+  .quiz-panel,.nb-panel{padding:14px 14px}
+  .bubble{max-width:90%}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo"><i class="ti ti-school" aria-hidden="true"></i></div>
+      <div class="sb-brand-text">
+        <div class="name">Shikhkhok Assistant AI</div>
+        <div class="sub">AI Learning Platform</div>
+      </div>
+    </div>
+
+    <div class="sb-actions">
+      <button class="sb-btn quiz" onclick="switchTab('quiz');closeSidebar()">
+        <i class="ti ti-target" aria-hidden="true"></i>
+        <span>Start Quiz</span>
+      </button>
+      <button class="sb-btn notebook" onclick="switchTab('notebook');closeSidebar()">
+        <i class="ti ti-book-2" aria-hidden="true"></i>
+        <span>Create Notebook</span>
+      </button>
+    </div>
+
+    <div class="sb-history" id="sb-history">
+      <div class="sb-lbl">Recent chats</div>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="main">
+    <div class="main-hdr">
+      <div class="hdr-left">
+        <div class="menu-btn" onclick="toggleSidebar()" aria-label="Menu">
+          <i class="ti ti-menu-2" style="font-size:18px;color:var(--txt2)" aria-hidden="true"></i>
+        </div>
+        <span class="grade-badge"><i class="ti ti-award" style="font-size:12px;vertical-align:-1px;margin-right:3px" aria-hidden="true"></i>Grade 8</span>
+        <span class="subj-badge">Science</span>
+      </div>
+      <div class="hdr-right">
+        <div class="ic-round notif-dot" aria-label="Notifications">
+          <i class="ti ti-bell" aria-hidden="true"></i>
+        </div>
+        <div class="ic-round" aria-label="Settings">
+          <i class="ti ti-settings" aria-hidden="true"></i>
+        </div>
+        <div class="avatar" aria-label="Student profile">ত</div>
+      </div>
+    </div>
+
+    <div class="view-tabs">
+      <button class="vtab active" id="tab-chat" onclick="switchTab('chat')">
+        <i class="ti ti-message-circle" aria-hidden="true"></i>Chat
+      </button>
+      <button class="vtab" id="tab-quiz" onclick="switchTab('quiz')">
+        <i class="ti ti-target" aria-hidden="true"></i>Quiz
+      </button>
+      <button class="vtab" id="tab-notebook" onclick="switchTab('notebook')">
+        <i class="ti ti-book-2" aria-hidden="true"></i>Notebook
+      </button>
+    </div>
+
+    <!-- Chat View -->
+    <div id="view-chat" class="chat-area">
+      <div class="welcome-card" id="welcome-card">
+        <div class="wc-icon"><i class="ti ti-sparkles" aria-hidden="true"></i></div>
+        <div class="wc-body">
+          <div class="wc-title">তন্বী! আজকে কী শিখবে? 👋</div>
+          <p>আমি তোমার AI শিক্ষক। যেকোনো প্রশ্ন করো, ছবি তুলে পাঠাও, অথবা নিচের বিষয়গুলো থেকে শুরু করো।</p>
+          <div class="quick-chips">
+            <button class="chip" onclick="askChip('সালোকসংশ্লেষণ ব্যাখ্যা করো')">🌱 সালোকসংশ্লেষণ</button>
+            <button class="chip" onclick="askChip('গণিতের সমীকরণ সমাধান করো')">📐 গণিত সাহায্য</button>
+            <button class="chip" onclick="askChip('বাংলাদেশের ইতিহাস')">🏛️ ইতিহাস</button>
+            <button class="chip" onclick="switchTab('quiz')">🎯 Quiz দিতে চাই</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz View -->
+    <div id="view-quiz" style="display:none;flex:1;overflow-y:auto">
+      <div class="quiz-panel">
+        <div class="quiz-hdr-row">
+          <div class="quiz-title">Science Quiz — Grade 8</div>
+          <div class="prog-info">
+            <span id="q-label">Question 1 of 4</span>
+            <div class="pbar"><div class="pfill" id="pfill" style="width:25%"></div></div>
+          </div>
+        </div>
+
+        <div class="qcard">
+          <div class="qtxt">সালোকসংশ্লেষণে কোন রঞ্জক পদার্থ সূর্যালোক শোষণ করে?</div>
+          <div class="options">
+            <div class="opt" onclick="pick(this,false,'A')"><div class="opt-circle">ক</div>হিমোগ্লোবিন</div>
+            <div class="opt" onclick="pick(this,true,'B')"><div class="opt-circle">খ</div>ক্লোরোফিল</div>
+            <div class="opt" onclick="pick(this,false,'C')"><div class="opt-circle">গ</div>মেলানিন</div>
+            <div class="opt" onclick="pick(this,false,'D')"><div class="opt-circle">ঘ</div>ক্যারোটিন</div>
+          </div>
+          <details class="spoiler">
+            <summary><i class="ti ti-chevron-right" aria-hidden="true"></i>সমাধান দেখো</summary>
+            <div class="sol">সঠিক উত্তর: <strong>ক্লোরোফিল (খ)</strong><br>ক্লোরোফিল সবুজ উদ্ভিদের পাতায় থাকে এবং সূর্যের আলো শোষণ করে সালোকসংশ্লেষণ শুরু করে। এটি ক্লোরোপ্লাস্টে অবস্থিত।</div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notebook View -->
+    <div id="view-notebook" style="display:none;flex:1;overflow-y:auto">
+      <div class="nb-panel">
+        <div class="nb-hdr">
+          <div class="nb-icon"><i class="ti ti-book-2" aria-hidden="true"></i></div>
+          <div class="nb-meta">
+            <div class="title">সালোকসংশ্লেষণ — অধ্যায় নোটবুক</div>
+            <div class="sub">Grade 8 · Science · Chapter 4 · AI Generated</div>
+          </div>
+        </div>
+
+        <div class="nb-sec">
+          <div class="nb-sec-lbl">সংজ্ঞা</div>
+          <div class="nb-card">সালোকসংশ্লেষণ হলো সবুজ উদ্ভিদের <strong>খাদ্য প্রস্তুত প্রক্রিয়া</strong> যেখানে সূর্যের আলোক শক্তি ব্যবহার করে কার্বন ডাই-অক্সাইড ও পানি থেকে গ্লুকোজ তৈরি হয় এবং উপজাত হিসেবে অক্সিজেন নির্গত হয়।</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer / Input bar -->
+    <div class="chat-footer">
+      <div class="input-row">
+        <button class="ic-btn upload" aria-label="Upload image for OCR" title="ছবি আপলোড করো" onclick="document.getElementById('imgInput').click()">
+          <i class="ti ti-plus" aria-hidden="true"></i>
+        </button>
+        <input type="file" id="imgInput" style="display:none" accept="image/*" onchange="uploadImage(this)">
+        <input class="chat-input" id="chatInput" placeholder="তোমার শিক্ষককে যেকোনো প্রশ্ন করো..." onkeydown="if(event.key==='Enter')sendMsg()">
+        <button class="ic-btn mic" id="micBtn" aria-label="Voice input" title="ভয়েস ইনপুট" onclick="document.getElementById('audioInput').click()">
+          <i class="ti ti-microphone" aria-hidden="true"></i>
+        </button>
+        <input type="file" id="audioInput" style="display:none" accept="audio/*" onchange="uploadAudio(this)">
+        <button class="send-btn" aria-label="Send message" onclick="sendMsg()">
+          <i class="ti ti-send" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(t){
+  ['chat','quiz','notebook'].forEach(v=>{
+    const el = document.getElementById('view-'+v);
+    if(el) el.style.display = (v===t) ? (v==='chat'?'flex':'block') : 'none';
+    const tb = document.getElementById('tab-'+v);
+    if(tb) tb.classList.toggle('active', v===t);
+  });
+}
+
+function pick(el, correct){
+  const opts = el.closest('.options').querySelectorAll('.opt');
+  opts.forEach(o => { o.onclick = null; });
+  el.classList.add(correct ? 'correct' : 'wrong');
+}
+
+function askChip(text){
+  document.getElementById('chatInput').value = text;
+  sendMsg();
+}
+
+async function sendMsg(){
+  const inp = document.getElementById('chatInput');
+  const txt = inp.value.trim();
+  if(!txt) return;
+
+  appendMessage('student', txt);
+  inp.value = '';
+  document.getElementById('welcome-card').style.display = 'none';
+
+  const loadingMsg = appendMessage('ai', 'চিন্তা করছি... ✦');
+  
+  try {
+    const res = await fetch('/analyze-performance', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: txt })
+    });
+    const data = await res.json();
+    loadingMsg.remove();
+    appendMessage('ai', data.analysis || 'দুঃখিত, আমি বুঝতে পারিনি। আবার চেষ্টা করো।');
+  } catch (err) {
+    loadingMsg.remove();
+    appendMessage('ai', 'Error: সংযোগ বিচ্ছিন্ন হয়েছে।');
+  }
+  switchTab('chat');
+}
+
+async function uploadImage(input) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const formData = new FormData();
+  formData.append('file', file);
+
+  appendMessage('student', '📸 ছবি আপলোড করা হয়েছে।');
+  const loadingMsg = appendMessage('ai', 'ছবিটি পড়ছি... ✦');
+
+  try {
+    const res = await fetch('/ocr-image', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await res.json();
+    loadingMsg.remove();
+    if (data.text) {
+        document.getElementById('chatInput').value = data.text;
+        sendMsg();
+    } else {
+        appendMessage('ai', 'ছবি থেকে কোনো লেখা পাওয়া যায়নি।');
+    }
+  } catch (err) {
+    loadingMsg.remove();
+    appendMessage('ai', 'Error: ছবি প্রসেস করা সম্ভব হয়নি।');
+  }
+}
+
+async function uploadAudio(input) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const formData = new FormData();
+  formData.append('file', file);
+
+  appendMessage('student', '🎙️ অডিও পাঠানো হয়েছে।');
+  const loadingMsg = appendMessage('ai', 'শুনছি... ✦');
+
+  try {
+    const res = await fetch('/transcribe-audio', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await res.json();
+    loadingMsg.remove();
+    if (data.text) {
+        document.getElementById('chatInput').value = data.text;
+        sendMsg();
+    } else {
+        appendMessage('ai', 'অডিও থেকে কোনো কথা বোঝা যায়নি।');
+    }
+  } catch (err) {
+    loadingMsg.remove();
+    appendMessage('ai', 'Error: অডিও প্রসেস করা সম্ভব হয়নি।');
+  }
+}
+
+function appendMessage(sender, text) {
+  const area = document.getElementById('view-chat');
+  const msgDiv = document.createElement('div');
+  msgDiv.className = `msg ${sender}`;
+  
+  const avatar = sender === 'student' ? 'ত' : '<i class="ti ti-school" style="font-size:15px"></i>';
+  const name = sender === 'student' ? 'তুমি' : 'Shikhkhok AI';
+  
+  msgDiv.innerHTML = `
+    <div class="msg-avatar">${avatar}</div>
+    <div class="bubble">
+      <div class="sender">${name}</div>
+      ${text.replace(/\n/g, '<br>')}
+    </div>
+  `;
+  
+  area.appendChild(msgDiv);
+  area.scrollTop = area.scrollHeight;
+  return msgDiv;
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+}
+function closeSidebar(){
+  if(window.innerWidth < 680) document.getElementById('sidebar').classList.remove('open');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Assistant AI - Test UI</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+        .card { border: 1px solid #ddd; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; background: #f9f9f9; }
+        h2 { margin-top: 0; color: #333; }
+        input[type="file"] { margin-bottom: 1rem; }
+        button { background: #007bff; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; }
+        button:disabled { background: #ccc; }
+        pre { background: #eee; padding: 1rem; border-radius: 4px; white-space: pre-wrap; word-wrap: break-word; }
+        .loading { color: #666; font-style: italic; }
+    </style>
+</head>
+<body>
+    <h1>Teacher Assistant AI Test</h1>
+
+    <!-- Audio Upload -->
+    <div class="card">
+        <h2>1. Upload Audio (Bangla)</h2>
+        <input type="file" id="audioFile" accept="audio/*">
+        <button onclick="uploadAudio()" id="audioBtn">Transcribe Audio</button>
+        <div id="audioOutput"></div>
+    </div>
+
+    <!-- Image Upload -->
+    <div class="card">
+        <h2>2. Upload Image (OCR)</h2>
+        <input type="file" id="imageFile" accept="image/*">
+        <button onclick="uploadImage()" id="imageBtn">Extract Text & Math</button>
+        <div id="imageOutput"></div>
+    </div>
+
+    <!-- Analysis Section -->
+    <div class="card">
+        <h2>3. Performance Analysis</h2>
+        <textarea id="analysisInput" style="width: 100%; height: 100px; margin-bottom: 1rem;" placeholder="Paste text here to analyze..."></textarea>
+        <button onclick="analyzeText()" id="analyzeBtn">Analyze with Llama 3.1 8B</button>
+        <div id="analysisOutput"></div>
+    </div>
+
+    <!-- Admission Prep -->
+    <div class="card">
+        <h2>4. Admission Prep — Diagnostic & Chapter RAG</h2>
+        <div style="margin-bottom:0.5rem">
+            <label><strong>User ID:</strong></label>
+            <input id="userId" placeholder="student01" style="margin-left:0.5rem">
+        </div>
+        <div style="margin:0.5rem 0">
+            <label><strong>Stream:</strong></label>
+            <select id="streamSelect"><option>Loading...</option></select>
+            <button onclick="startDiagnostic()" id="startDiagBtn">Start 5-Q Diagnostic</button>
+        </div>
+        <div id="quizArea"></div>
+        <div id="quizResult"></div>
+
+        <hr>
+        <div style="margin-top:1rem">
+            <label><strong>Chapter:</strong></label>
+            <select id="chapterSelect"><option>Loading...</option></select>
+            <input id="chapterQuery" placeholder="Search within chapter (e.g., definition of projectile)" style="width:60%">
+            <button onclick="searchChapter()">Search Chapter</button>
+        </div>
+        <div id="chapterResults"></div>
+    </div>
+
+    <script>
+        const API_BASE = "http://localhost:8000";
+
+        async function uploadAudio() {
+            const fileInput = document.getElementById('audioFile');
+            if (!fileInput.files[0]) return alert("Select a file");
+            
+            const btn = document.getElementById('audioBtn');
+            const out = document.getElementById('audioOutput');
+            
+            btn.disabled = true;
+            out.innerHTML = '<p class="loading">Transcribing...</p>';
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            try {
+                const resp = await fetch(`${API_BASE}/transcribe-audio`, { method: 'POST', body: formData });
+                const data = await resp.json();
+                out.innerHTML = `<h3>Result:</h3><pre>${data.text || JSON.stringify(data)}</pre>`;
+                if (data.text) document.getElementById('analysisInput').value = data.text;
+            } catch (e) {
+                out.innerHTML = `<p style="color:red">Error: ${e.message}</p>`;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function uploadImage() {
+            const fileInput = document.getElementById('imageFile');
+            if (!fileInput.files[0]) return alert("Select a file");
+            
+            const btn = document.getElementById('imageBtn');
+            const out = document.getElementById('imageOutput');
+            
+            btn.disabled = true;
+            out.innerHTML = '<p class="loading">Processing OCR...</p>';
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            try {
+                const resp = await fetch(`${API_BASE}/ocr-image`, { method: 'POST', body: formData });
+                const data = await resp.json();
+                out.innerHTML = `<h3>Result:</h3><pre>${data.text || JSON.stringify(data)}</pre>`;
+                if (data.text) document.getElementById('analysisInput').value = data.text;
+            } catch (e) {
+                out.innerHTML = `<p style="color:red">Error: ${e.message}</p>`;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function analyzeText() {
+            const text = document.getElementById('analysisInput').value;
+            if (!text) return alert("Enter some text");
+            
+            const btn = document.getElementById('analyzeBtn');
+            const out = document.getElementById('analysisOutput');
+            
+            btn.disabled = true;
+            out.innerHTML = '<p class="loading">Analyzing...</p>';
+
+            try {
+                const resp = await fetch(`${API_BASE}/analyze-performance`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text })
+                });
+                const data = await resp.json();
+                out.innerHTML = `<h3>Analysis:</h3><pre>${data.analysis || JSON.stringify(data)}</pre>`;
+            } catch (e) {
+                out.innerHTML = `<p style="color:red">Error: ${e.message}</p>`;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+    <script>
+        // Admission UI logic
+        let CURRENT_SESSION = null;
+
+        async function loadStreams() {
+            try {
+                const r = await fetch(`${API_BASE}/api/streams`);
+                const data = await r.json();
+                const sel = document.getElementById('streamSelect');
+                sel.innerHTML = '';
+                (data.streams || []).forEach(s => {
+                    const opt = document.createElement('option'); opt.value = s; opt.textContent = s; sel.appendChild(opt);
+                });
+            } catch (e) { console.warn('Could not load streams', e); }
+        }
+
+        async function loadChapters() {
+            try {
+                const r = await fetch(`${API_BASE}/api/chapters`);
+                const data = await r.json();
+                const sel = document.getElementById('chapterSelect'); sel.innerHTML = '';
+                (data.chapters || []).forEach(c => {
+                    const opt = document.createElement('option'); opt.value = c.id; opt.textContent = c.title; sel.appendChild(opt);
+                });
+            } catch (e) { console.warn('Could not load chapters', e); }
+        }
+
+        async function startDiagnostic() {
+            const userId = document.getElementById('userId').value || 'guest';
+            const stream = document.getElementById('streamSelect').value;
+            const btn = document.getElementById('startDiagBtn');
+            btn.disabled = true;
+            document.getElementById('quizResult').innerHTML = '';
+            try {
+                const resp = await fetch(`${API_BASE}/api/quiz/start`, {
+                    method: 'POST', headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({ user_id: userId, stream })
+                });
+                const data = await resp.json();
+                CURRENT_SESSION = data.session_id;
+                renderQuiz(data.questions);
+            } catch (e) {
+                alert('Could not start diagnostic: ' + e.message);
+            } finally { btn.disabled = false; }
+        }
+
+        function renderQuiz(questions) {
+            const area = document.getElementById('quizArea');
+            area.innerHTML = '';
+            questions.forEach((q, idx) => {
+                const div = document.createElement('div'); div.style.marginBottom='0.7rem';
+                div.innerHTML = `<div><strong>Q${idx+1}:</strong> ${q.question}</div>`;
+                const choicesDiv = document.createElement('div');
+                q.choices.forEach((c, ci) => {
+                    const id = `opt_${q.id}_${ci}`;
+                    const label = document.createElement('label'); label.style.display='block';
+                    label.innerHTML = `<input type="radio" name="q_${q.id}" value="${ci}" id="${id}"> ${c}`;
+                    choicesDiv.appendChild(label);
+                });
+                div.appendChild(choicesDiv);
+                area.appendChild(div);
+            });
+            const submit = document.createElement('button'); submit.textContent='Submit Diagnostic'; submit.onclick = submitDiagnostic;
+            area.appendChild(submit);
+        }
+
+        async function submitDiagnostic() {
+            const userId = document.getElementById('userId').value || 'guest';
+            if (!CURRENT_SESSION) return alert('No active session');
+            const area = document.getElementById('quizArea');
+            const radios = area.querySelectorAll('input[type=radio]');
+            const answers = {};
+            const names = new Set();
+            radios.forEach(r => names.add(r.name));
+            names.forEach(name => {
+                const els = area.querySelectorAll(`input[name="${name}"]`);
+                els.forEach(e => { if (e.checked) answers[name.replace('q_','')] = parseInt(e.value); });
+            });
+
+            try {
+                const resp = await fetch(`${API_BASE}/api/quiz/submit`, {
+                    method: 'POST', headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({ session_id: CURRENT_SESSION, user_id: userId, answers })
+                });
+                const data = await resp.json();
+                const out = document.getElementById('quizResult');
+                out.innerHTML = `<h3>Result: ${data.percentage}%</h3>` +
+                    `<div>Moving average: ${data.moving_average}%</div>` +
+                    (data.prompt_constraints && data.prompt_constraints.length ? `<div style="color:#b33">Prompt constraints: ${data.prompt_constraints.join(', ')}</div>` : '') +
+                    (data.weak_topics && data.weak_topics.length ? `<div><strong>Weak topics:</strong><ul>${data.weak_topics.map(t=>`<li>${t.topic} — ${t.score}%</li>`).join('')}</ul></div>` : '');
+                CURRENT_SESSION = null;
+                document.getElementById('quizArea').innerHTML = '';
+            } catch (e) {
+                alert('Could not submit: ' + e.message);
+            }
+        }
+
+        async function searchChapter() {
+            const cid = document.getElementById('chapterSelect').value;
+            const q = document.getElementById('chapterQuery').value;
+            if (!cid) return alert('Select chapter');
+            const out = document.getElementById('chapterResults'); out.innerHTML = '<p class="loading">Searching...</p>';
+            try {
+                const resp = await fetch(`${API_BASE}/api/chapters/${cid}/search?q=${encodeURIComponent(q || '')}`);
+                const data = await resp.json();
+                out.innerHTML = `<h4>Top matches</h4>` + (data.results && data.results.length ? `<ul>${data.results.map(p=>`<li>${p}</li>`).join('')}</ul>` : '<div>No results</div>');
+            } catch (e) { out.innerHTML = `<div style="color:red">Error: ${e.message}</div>`; }
+        }
+
+        // initialize admission UI
+        loadStreams(); loadChapters();
+    </script>
+</body>
+</html>

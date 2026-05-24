@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Login</title>
+  <style>body{font-family:Arial,Helvetica,sans-serif;background:#f6f8fb;padding:24px} .card{max-width:520px;margin:40px auto;background:#fff;padding:18px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.06)} label{display:block;margin-top:12px;font-weight:600} input{width:100%;padding:10px;border:1px solid #dce3ea;border-radius:6px;margin-top:6px} button{margin-top:14px;padding:10px 14px;border-radius:8px;border:none;background:#1d9e75;color:#fff;cursor:pointer} .msg{margin-top:12px;color:#1d1d1d}</style>
+</head>
+<body>
+  <div class="card">
+    <h2>Login</h2>
+    <form id="loginForm">
+      <label for="user_id">User ID</label>
+      <input id="user_id" name="user_id" placeholder="student01" required>
+
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" placeholder="student@example.com" required>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" placeholder="Your password" required>
+
+      <button type="submit">Login</button>
+      <div class="msg" id="msg"></div>
+    </form>
+      <hr />
+      <h3>Create Notebook (quick)</h3>
+      <label for="topic_name">Topic</label>
+      <input id="topic_name" name="topic_name" placeholder="Projectile motion" />
+      <label for="student_grade">Grade</label>
+      <input id="student_grade" name="student_grade" type="number" min="1" max="12" value="8" />
+      <button id="createNotebookBtn" type="button">Create Notebook</button>
+    <p style="margin-top:14px;font-size:13px">No account? <a href="/create-account">Create one</a></p>
+  </div>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = {
+        user_id: document.getElementById('user_id').value.trim(),
+        password: document.getElementById('password').value
+      };
+      const msg = document.getElementById('msg');
+      msg.textContent = 'Logging in...';
+      try {
+          const res = await fetch('/token', {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({username:data.user_id,password:data.password})});
+          const j = await res.json();
+          if (res.ok) {
+            msg.textContent = 'Welcome! Redirecting...';
+            // Store token in localStorage for authenticated actions
+            localStorage.setItem('access_token', j.access_token);
+            setTimeout(()=> location.href='/', 700);
+          } else {
+            msg.textContent = j.detail || JSON.stringify(j);
+          }
+      } catch (err) {
+        msg.textContent = 'Error: ' + err.message;
+      }
+    });
+
+    document.getElementById('createNotebookBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      const topic_name = document.getElementById('topic_name').value.trim();
+      const student_grade = parseInt(document.getElementById('student_grade').value || '8', 10);
+      const msg = document.getElementById('msg');
+
+      if (!topic_name) {
+        msg.textContent = 'Please enter a topic for the notebook.';
+        return;
+      }
+
+      const token = localStorage.getItem('access_token');
+      if (!token) {
+        msg.textContent = 'Please login first (enter credentials and click Login).';
+        return;
+      }
+
+      try {
+        msg.textContent = 'Generating notebook... this may take a few seconds.';
+        const res = await fetch('/api/notebook/generate', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer ' + token}, body: JSON.stringify({student_grade, topic_name})});
+        const j = await res.json();
+        if (!res.ok) {
+          msg.textContent = j.detail || JSON.stringify(j);
+          return;
+        }
+
+        // Open notebook in a new tab showing the generated markdown/content
+        const win = window.open('', '_blank');
+        const content = j.notebook || j.notebook_content || JSON.stringify(j);
+        const title = j.notebook_id ? `Notebook ${j.notebook_id}` : 'Notebook';
+        win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + title + '</title></head><body style="font-family:Arial,Helvetica,sans-serif;padding:18px">');
+        win.document.write('<h2>' + (topic_name || 'Notebook') + '</h2>');
+        win.document.write('<pre style="white-space:pre-wrap;font-family:inherit">' + (content || '') + '</pre>');
+        win.document.write('</body></html>');
+        win.document.close();
+        msg.textContent = 'Notebook created.';
+      } catch (err) {
+        msg.textContent = 'Error: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
